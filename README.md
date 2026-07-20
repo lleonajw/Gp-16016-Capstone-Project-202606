@@ -15,7 +15,6 @@ This repository contains the research proposal, the adjusted-price panel, and th
 - `results/monthly_wealth.csv` and `results/monthly_drawdowns.csv` - monthly path data.
 - `results/wealth_paths.pdf` and `results/drawdown_paths.pdf` - figures included by the proposal.
 - `requirements.txt` - Python dependencies.
-- `CONTRIBUTORS.md` - project contributors.
 
 ## Python environment
 
