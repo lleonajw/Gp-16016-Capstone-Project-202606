@@ -1,0 +1,26 @@
+\begin{table}[htbp]
+\centering
+\caption{Preliminary full-sample performance, February 2011--December 2025}
+\label{tab:prelim}
+\scriptsize
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Strategy & Return & Volatility & Sharpe & MaxDD & Calmar & CVaR$_{95}$ & Turnover & Wealth\\
+\midrule
+TGSB & 8.49\% & 7.04\% & 1.005 & -12.59\% & 0.674 & 1.06\% & 10.0\% & 3.366\\
+D-TGSB & 7.96\% & 6.63\% & 0.988 & -10.73\% & 0.743 & 1.02\% & 15.5\% & 3.130\\
+60/40 SPY-IEF & 9.42\% & 9.86\% & 0.828 & -21.29\% & 0.443 & 1.49\% & 1.4\% & 3.823\\
+Static strategic core & 9.08\% & 8.17\% & 0.942 & -20.16\% & 0.450 & 1.20\% & 1.6\% & 3.648\\
+Fixed budget mix & 9.02\% & 7.64\% & 0.994 & -13.83\% & 0.652 & 1.15\% & 10.8\% & 3.617\\
+Online budget & 9.01\% & 7.65\% & 0.992 & -13.84\% & 0.651 & 1.15\% & 10.7\% & 3.615\\
+Equal allocation & 7.15\% & 10.29\% & 0.593 & -22.18\% & 0.322 & 1.52\% & 1.7\% & 2.795\\
+Inverse volatility & 5.83\% & 8.01\% & 0.581 & -21.11\% & 0.276 & 1.18\% & 3.0\% & 2.324\\
+Time-series momentum & 6.58\% & 11.61\% & 0.492 & -24.35\% & 0.270 & 1.86\% & 17.7\% & 2.583\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\begin{minipage}{0.96\textwidth}\footnotesize
+\textit{Notes:} Return and volatility are annualized. Sharpe uses BIL as the daily cash return. MaxDD is maximum drawdown. CVaR95 is the mean loss within the worst five percent of daily returns. Turnover is average one-way turnover per scheduled period. All figures include proportional transaction costs.
+\end{minipage}
+\end{table}
