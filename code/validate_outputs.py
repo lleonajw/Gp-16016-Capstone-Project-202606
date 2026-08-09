@@ -82,7 +82,7 @@ def main() -> None:
         if exact_claim not in manuscript:
             raise AssertionError(f"Expected manuscript claim not found: {exact_claim}")
 
-    print("V7 output validation passed: tables, figures, and headline values agree.")
+    print("Output validation passed: tables, figures, and headline values agree.")
 
 
 if __name__ == "__main__":
