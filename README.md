@@ -2,10 +2,6 @@
 
 This package reproduces the paper **Trend Gating, Drawdown Budgets, and the Limits of Online Adaptation in Multi-Asset Allocation**.
 
-Private repository: <https://github.com/lleonajw/Gp-16016-Capstone-Project-202606>
-
-The instructor and authorized peer reviewers should be granted read-only access through the repository settings.
-
 ## Repository structure
 
 - `code/config.py` contains the disclosed baseline parameters and paths.
