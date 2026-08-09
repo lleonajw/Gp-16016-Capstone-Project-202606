@@ -1,0 +1,7 @@
+Contrast,ReturnDiff,VolDiff,SharpeDiff,MaxDDImprovement,TurnoverDiff
+Independent gating vs static core,-0.005872,-0.011297,0.062373,0.075656,0.083205
+Independent gating vs portfolio gate,0.000551,-0.004016,0.057157,0.002979,0.039892
+Twelve-month vs six-month gate,0.021307,0.003591,0.246757,0.000000,-0.073597
+Skipped-month vs no-skip gate,0.005443,0.001408,0.053858,-0.000000,0.013058
+Drawdown overlay vs TGSB,-0.005301,-0.004039,-0.016835,0.018694,0.055719
+Online vs fixed averaging,-0.000054,0.000101,-0.001858,-0.000056,-0.000748
