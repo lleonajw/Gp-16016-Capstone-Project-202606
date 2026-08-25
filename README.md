@@ -15,7 +15,7 @@ The one-page Solution Design Document is included as `Solution Design Document.p
 - `results/tables/` contains machine-readable CSV files and corresponding LaTeX display tables.
 - `results/figures/` contains the monthly wealth and drawdown series plotted in the report.
 - `main.tex` and `works_cited.tex` contain the report and MLA Works Cited entries.
-- `Solution Design Document.pdf` and `solution_design.tex` are the one-page Solution Design Document and its LaTeX source. Both are stored in the repository root.
+- `Solution Design Document.pdf` and `solution_design.tex` are the one-page Solution Design Document and its LaTeX source.
 - `CONTRIBUTORS.md` records group membership and author order.
 
 ## Requirements
