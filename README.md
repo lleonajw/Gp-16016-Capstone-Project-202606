@@ -100,7 +100,7 @@ The project uses WQU LaTeX Template 3 (`elsarticle`) with embedded Latin Modern 
 latexmk -pdf -interaction=nonstopmode solution_design.tex
 ```
 
-The Solution Design Document and its LaTeX source are included in the repository root so that the document can be reviewed and reproduced directly.
+The Solution Design Document and its LaTeX source are included in the repository.
 
 ## Troubleshooting
 
