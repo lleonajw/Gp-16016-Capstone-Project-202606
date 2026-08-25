@@ -1,0 +1,75 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=0.55in]{geometry}
+\usepackage{booktabs,array,tabularx,xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\pagestyle{empty}
+\definecolor{navy}{HTML}{303052}
+\definecolor{light}{HTML}{F1F3F7}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\newcommand{\heading}[1]{\vspace{3pt}{\color{navy}\bfseries #1}\vspace{2pt}}
+
+\begin{document}
+
+{\Large\bfseries\color{navy} Solution Design Document}\hfill{\small Group 16016}
+
+{\normalsize\bfseries Trend Gating, Drawdown Budgets, and the Limits of Online Adaptation in Multi-Asset Allocation}
+
+\heading{Business problem and proposed solution}
+
+Multi-asset portfolios need rules that are stable enough to approve, reproduce, and explain. Estimated optimal weights can change sharply when forecasts change. The project therefore separates three decisions: a fixed strategic budget sets the maximum allocation to each exposure; an asset-level trend gate determines whether each budget remains invested; and an optional drawdown schedule reduces aggregate risky exposure after a material portfolio loss. Inactive budgets move to a Treasury-bill exchange-traded fund rather than to another risky asset.
+
+\heading{Project specifications}
+
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.17\textwidth}X >{\bfseries}p{0.16\textwidth}X}
+Input & Daily adjusted prices for 13 U.S.-listed exchange-traded funds, 2010--2025 & Decision cycle & Month-end signal; next-trading-day execution \\
+Main budget & 25\% SPY, 15\% QQQ, 40\% IEF, 20\% GLD & Cash proxy & BIL for inactive budgets and cash return \\
+Main outputs & Returns, risk, drawdown, turnover, cost, tables, and figure data & Controls & Common calendar, lagged data, fixed seeds, paired inference \\
+\end{tabularx}
+
+\heading{Solution architecture}
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=4mm,
+  box/.style={draw=navy, rounded corners=2pt, fill=light, align=center,
+              minimum height=0.52in, text width=1.57in, font=\small},
+  arr/.style={-{Latex[length=2mm]}, thick, draw=navy}]
+\node[box] (data) {Adjusted ETF prices\\and configuration};
+\node[box, right=of data] (signal) {Lagged trend gates\\and strategic budgets};
+\node[box, right=of signal] (engine) {Daily accounting,\\drawdown, and costs};
+\node[box, right=of engine] (out) {CSV results, LaTeX\\tables, and figure data};
+\draw[arr] (data) -- (signal);
+\draw[arr] (signal) -- (engine);
+\draw[arr] (engine) -- (out);
+\end{tikzpicture}
+\end{center}
+
+\heading{Code structure and purpose}
+
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{>{\ttfamily}p{0.24\textwidth}X}
+\toprule
+Component & Purpose \\
+\midrule
+code/config.py & Stores all file paths, strategic budgets, signal settings, costs, drawdown schedules, and bootstrap settings in a single auditable location. \\
+code/run\_study.py & Runs all policies in a common backtest engine, computes metrics, mechanism diagnostics, inference, and robustness results, and writes all report outputs. \\
+code/validate\_outputs.py & Checks the principal reported values and reconciles tables and monthly figure series against the submitted daily return panel. \\
+data/adjusted\_prices.csv & Supplies the common input panel so the analysis can be carried out without an external data request. \\
+results/ & Stores daily returns, turnover, gate states, probabilities, machine-readable tables, LaTeX tables, and figure series. \\
+\bottomrule
+\end{tabularx}
+
+\heading{Execution and acceptance checks}
+
+From the repository root, execute the three commands documented in the README:
+\begin{center}\small\ttfamily
+python -m pip install -r requirements.txt\\
+python code/run\_study.py\\
+python code/validate\_outputs.py
+\end{center}
+Running these commands reproduces the tables and figure data used in the report. The validation script checks the main reported values against the machine-readable outputs. Repository access is provided through the public GitHub project.
+
+\end{document}

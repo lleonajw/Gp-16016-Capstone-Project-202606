@@ -1,0 +1,446 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{adjustbox}
+\usepackage{placeins}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepgfplotslibrary{dateplot}
+\pgfplotsset{compat=1.18}
+\setlength{\emergencystretch}{2em}
+% Allow figures and tables to share pages with the text that discusses them.
+% These settings reduce nearly empty pages without changing the document content.
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
+\hypersetup{
+  pdftitle={Trend Gating, Drawdown Budgets, and the Limits of Online Adaptation in Multi-Asset Allocation},
+  pdfauthor={Xufeng Zhang, Han Li, and Jiawei Liao},
+  pdfsubject={MScFE 690 Capstone Project},
+  pdfkeywords={asset allocation, trend following, drawdown control, online learning, transaction costs}
+}
+
+\journal{WorldQuant University, MScFE 690}
+
+\begin{document}
+\begin{frontmatter}
+
+\title{Trend Gating, Drawdown Budgets, and the Limits of Online Adaptation in Multi-Asset Allocation}
+
+\author[group16016]{Xufeng Zhang}
+\ead{zhangxufeng1998@gmail.com}
+\author[group16016]{Han Li}
+\ead{lh15099558125@gmail.com}
+\author[group16016]{Jiawei Liao}
+\ead{lleonajw@gmail.com}
+\address[group16016]{Student Group 16016, MScFE 690 Capstone Project}
+
+\begin{abstract}
+This study asks whether observable eligibility rules can alter the risk path of a fixed multi-asset budget without estimating expected returns. The proposed Trend-Gated Strategic Budget (TGSB) assigns fixed budgets to four exchange-traded funds (ETFs): SPDR S\&P 500 ETF Trust (SPY), Invesco QQQ Trust (QQQ), iShares 7--10 Year Treasury Bond ETF (IEF), and SPDR Gold Shares (GLD). A fifth ETF, SPDR Bloomberg 1--3 Month T-Bill ETF (BIL), serves as the cash proxy. Only when the lagged 12-month trend of each strategic asset is positive does its budget remain invested; otherwise it is transferred to BIL. Lagged signals, daily weight drift, and proportional transaction costs are included for daily adjusted prices between 2010 and 2025. Compared with the same ungated strategic core, TGSB changes annual return from 9.08 percent to 8.49 percent, volatility from 8.17 percent to 7.04 percent, and maximum drawdown from 20.16 percent to 12.59 percent. The observed same-budget drawdown difference is economically meaningful, but its paired stationary-bootstrap interval includes zero. A 60/40 SPY--IEF portfolio is retained only as an external reference because its asset budget differs. A drawdown-controlled extension (D-TGSB) reduces maximum drawdown to 10.73 percent while increasing turnover and reducing return to 7.96 percent. Gate-state diagnostics indicate that the IEF decision was the largest single-asset contributor in 2022. Threshold perturbations retain a shallower drawdown but reveal a return--turnover trade-off. Fixed averaging also closely matches an anchored online learner because the neighbouring experts have monthly return correlations close to one. The evidence supports a transparent risk-governance interpretation, not return dominance.
+\end{abstract}
+
+\begin{keyword}
+asset allocation \sep trend following \sep drawdown control \sep online learning \sep exchange-traded funds
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+
+Some of the multi-asset portfolio construction models assume that the investor is able to first predict the expected returns and covariances, then solve an optimization problem. The sequence is attractive but the estimated optimum can jump significantly for small changes in its inputs. The practical question that an investment committee must ask itself is how much exposure makes sense and when does it make sense for that exposure to stay invested? This paper examines a rule determining those separations.
+
+The Trend-Gated Strategic Budget starts with four set budgets: 25 percent SPY, 15 percent QQQ, 40 percent IEF, and 20 percent GLD. SPY provides broad U.S. equity exposure, QQQ provides growth-oriented equity exposure, IEF provides intermediate-term U.S. Treasury exposure, and GLD provides gold exposure. The weights are not presented as estimated optima; they make the governance decisions transparent. Each asset is assessed separately at each observed month end. If its lagged 12-month trend is positive, the asset keeps its budget allocation. If the trend is negative, that budget is transferred only to BIL. Capital removed by one gate is not redistributed to the remaining risky assets. The policy therefore keeps equity, duration, and gold decisions separate while retaining the strategic limits.
+
+The division is of great economic significance. A standard risk-on/risk-off strategy can leave the whole portfolio exposed when one strong asset masks weakness elsewhere, or close every position when one overall indicator turns negative. Independent gating however poses four narrow questions. For instance, if the Treasury allocation is becoming weaker in the realized 2022 episode, that could be rearranged to bills without having to commit to an adjustment in the equity and gold decisions simultaneously.
+
+There is a portfolio-level response to realized loss with the addition of D-TGSB. Below a 5 percent drawdown, exposure to active non-BIL assets remains unchanged; it is multiplied by 0.70 between 5 and 10 percent drawdown and by 0.40 beyond a 10 percent drawdown. These are not estimated optimum values, but transparent governance choices. They create a second trade-off: a smaller loss may require more trading and slower participation in a recovery.
+
+The empirical design is used to answer three questions. First, are there changes in the return--risk trade-off when compared with an identical ungated strategic core? Secondly, does this drawdown overlay show up as a lower peak loss once turnover and participation costs are accounted for? Third, in cases where the candidate experts are close to one another, e.g., different versions of the same gated policy, can online reweighting do better than fixed averaging? While allocation methods such as a 60/40 portfolio offer external context, they do not identify the gate effect as the assets in their portfolio will have a different exposure.
+
+One adjusted-price panel, one decision calendar, one cost convention and one daily weight-drift engine are used in all policies. In addition to the main comparisons, the six-month gate, the portfolio-wide gate, three subperiods and five stress windows are also included, along with a zero-to-50 basis point cost grid, 27 neighbouring budgets, and paired bootstrap inference. This hierarchy prevents the principal mechanism from being affected by external benchmarks and parameter sensitivity.
+
+The results indicate a frontier portfolio rather than a dominant portfolio. Relative to the static core, TGSB changes annual return from 9.08 percent to 8.49 percent, volatility from 8.17 percent to 7.04 percent, and observed maximum drawdown from 20.16 percent to 12.59 percent. All paired intervals for Sharpe, return, and maximum-drawdown differences contain zero, so the same-budget evidence is economically meaningful but statistically uncertain. D-TGSB further decreases maximum drawdown to 10.73 percent; however, it generates a lower return and trades more. In 2022, gating IEF alone changes return from -15.62 percent to -9.21 percent and maximum drawdown from 19.63 percent to 13.38 percent relative to the static core. The online learner produces a path similar to fixed averaging, and a paired monthly test of incremental returns provides no evidence of improvement.
+
+This contribution is therefore on the topic of allocation architecture. Permissible Exposure is dictated by Strategic Budgets, eligibility is determined by independent gates and the drawdown overlay is determined by how much aggregate exposure would remain if there is a material loss. It is auditable, but is not free and does not guarantee alpha.
+
+\section{Literature Review and Mechanisms}
+
+\subsection{Portfolio Optimization and Estimation Risk}
+
+Diversification has been formalized in mean-variance analysis, though weights are based on estimated moments (\citeauthor{Markowitz1952}). Expected returns, as noted by \citeauthor{Michaud1989}, can be subject to small errors which may translate into large changes in optimized weights. Although shrinkage and constraints can regularize the problem (\citeauthor{LedoitWolf2004}; \citeauthor{JagannathanMa2003}), simple diversification is hard to beat out of sample (\citeauthor{DeMiguel2009}). Instead, TGSB fixes the strategic budget before the timing decision, thus avoiding an estimated mean vector.
+
+\subsection{Risk-Based Allocation and Naive Diversification}
+
+Instead of using the uncertain mean forecast, an equal-risk or inverse-volatility approach uses estimates of risk (\citeauthor{Maillard2010}). They are useful benchmarks as they have generally more stable weights than an unconstrained return optimizer. One downside is that low trailing volatility is not necessarily a guarantee of future protection. Such a long allocation into bonds can appear conservative until an inflation shock alters the bond volatility and stock/bond correlation. TGSB maintains a strategic bond position and will deploy it based on the bond trend.
+
+\subsection{Trend Following as an Allocation Mechanism}
+
+Time-series momentum papers support persistence of momentum, across asset classes (\citeauthor{Moskowitz2012}). Often signal strength is used in conjunction with volatility scaling. On--off allocation rules have been used, too, such as moving-average timing (\citeauthor{Faber2007}). The trend itself is not the factor that determines how big it should be; it determines whether it is eligible to be a predetermined budget or not at all. The slow 252-day comparison is used and the latest 21 trading days are ignored. The skipped month is a conservative time convention that separates the signal from the decision date, and not necessarily the only one that is theoretically unique. A 6 month gate tests for fast response and a 252 day no-skip gate tests to see if the month skipped is influencing the result.
+
+\subsection{Downside Risk and Drawdown Control}
+
+Coherent risk measures and conditional value-at-risk are measures of distributional downside risk (\citeauthor{Artzner1999}; \citeauthor{RockafellarUryasev2000}). Robust optimization helps to reduce the impact of uncertain input parameters (\citeauthor{GoldfarbIyengar2003}; \citeauthor{BertsimasSim2004}). Drawdown is different since it is measured from the investor's own peak: \citeauthor{GrossmanZhou1993} study investing with a maximum-drawdown constraint. D-TGSB is not their optimal solution and is not tailored to an estimated utility function. It has a discrete schedule that gives up theoretical optimality for an exposure map that can be approved prior to a loss, audited afterwards and tested under nearby thresholds and multipliers.
+
+\subsection{Online Portfolio Selection and Model Averaging}
+
+Universal portfolios and multiplicative updates can be viewed as sequential learning (\citeauthor{Cover1991}; \citeauthor{Helmbold1998}; \citeauthor{Agarwal2006}). Adaptation is most valuable when experts contain distinguishable and enduring information. Four variations of the same gate can be many but not diverse. The experiment thus pits anchored online probabilities against the tough test of equal fixed probabilities. It's incremental: Does recent relative performance predict which neighbouring budget will lead next month?
+
+\subsection{Trading Frictions and Statistical Assessment}
+
+Dynamic allocation should be assessed in the light of the expenses of achieving each new target (according to \citeauthor{GarleanuPedersen2013}). Monthly gates have less turnover than faster rules and D-TGSB can trade at threshold crossings at the daily level as well. There are also issues of dependence and choice of specification that must be respected when making a statistical assessment. The common market path is preserved when paired resampling is employed whereas stationary blocks are employed when maximum drawdown is required since this statistic depends on the order of return (\citeauthor{PolitisRomano1994}). When numerous specifications are searched one must be cautious, as White's Reality Check and Hansen's superior predictive ability (SPA) framework suggest (\citeauthor{White2000}; \citeauthor{Hansen2005}). This study does not use either of the omnibus tests, but uses prespecified paired block-bootstrap contrasts as the principal inference, and the cost and parameter grids that are disclosed do not select a winning rule, but show implementation and design sensitivity.
+
+\section{Research Design}
+
+\subsection{Data and Information Timing}
+
+The data have been obtained from Yahoo Finance and include daily adjusted closing prices of 13 U.S.-listed ETFs from January 4, 2010 to December 31, 2025 (\citeauthor{YahooFinance2026}). The principal strategy uses the five funds defined in Table~\ref{tab:assets}. The broader comparisons also use iShares Russell 2000 ETF (IWM), iShares MSCI EAFE ETF (EFA), iShares MSCI Emerging Markets ETF (EEM), iShares 20+ Year Treasury Bond ETF (TLT), iShares iBoxx \$ Investment Grade Corporate Bond ETF (LQD), iShares iBoxx \$ High Yield Corporate Bond ETF (HYG), Vanguard Real Estate ETF (VNQ), and Invesco DB Commodity Index Tracking Fund (DBC). Subsequent signal ratios and holding-period returns are computed using adjusted prices, which account for distributions and splits in cross-date comparisons. The BIL return is used both as the investable cash proxy and for the BIL-excess Sharpe ratio. The first 252 trading days form the initial signal history, so portfolio evaluation begins in February 2011. Data limitations include vendor revisions and the retrospective selection of ETFs that survived through the sample.
+
+\begin{table}[ht]
+\centering
+\caption{Principal assets and their roles in the allocation framework}
+\label{tab:assets}
+\scriptsize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\centering\arraybackslash}p{0.11\textwidth}}
+\toprule
+Ticker & Fund & Economic role & Strategic budget \\
+\midrule
+SPY & SPDR S\&P 500 ETF Trust & Broad U.S. equity exposure & 25\% \\
+QQQ & Invesco QQQ Trust & Growth-oriented U.S. equity exposure & 15\% \\
+IEF & iShares 7--10 Year Treasury Bond ETF & Intermediate-term U.S. Treasury exposure & 40\% \\
+GLD & SPDR Gold Shares & Gold and real-asset exposure & 20\% \\
+BIL & SPDR Bloomberg 1--3 Month T-Bill ETF & Cash proxy and destination of inactive budgets & Residual \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Signals are only generated at the end of each month that is observed. A target set at the end of the month is implemented on the following day of trading. The most recent price in the principal trend calculation is about one month old, thereby separating signal formation from the subsequent holding-period return. Expert probabilities are adjusted once a holding month has been completed and only impact the following target. Weights shift daily, depending on the performance of the assets, between trades. A target doesn't include any future price, return or modified expert probability.
+
+\subsection{Strategic Budgets and Independent Gates}
+
+Let the strategic assets be $i\in\{\mathrm{SPY,QQQ,IEF,GLD}\}$ with budgets
+\begin{equation}
+b=(0.25,0.15,0.40,0.20), \qquad \sum_i b_i=1.
+\end{equation}
+These four weights are then set back to those levels at each observed month end and are also the set weights for the same-budget mechanism benchmark throughout the study. Like TGSB, it is implemented on the next trading day and drifts with the assets until the next rebalancing.
+At decision date $t$, the independent gate is
+\begin{equation}
+g_{i,t}=\mathbf{1}\{P_{i,t-21}>P_{i,t-252}\}.
+\end{equation}
+The target is
+\begin{equation}
+w_{i,t}=b_i g_{i,t}, \qquad
+w_{\mathrm{BIL},t}=1-\sum_i w_{i,t}.
+\end{equation}
+An inactive budget thus turns into a short duration reserve. It doesn't add to the risky weights that are still left. The implementation does not use this approximation but rather drifted pre-trade weights; ignoring drift, a change in one of the gates results in one-way turnover equal to the corresponding asset's budget.
+
+\subsection{Drawdown-Controlled TGSB}
+
+After-cost wealth is $V_d$ and its running high is $H_d=\max_{s\le d}V_s$. Drawdown is
+\begin{equation}
+D_d=1-\frac{V_d}{H_d}.
+\end{equation}
+D-TGSB scales all active non-BIL weights by
+\begin{equation}
+m(D_d)=
+\begin{cases}
+1.00,&D_d<0.05,\\
+0.70,&0.05\le D_d<0.10,\\
+0.40,&D_d\ge0.10.
+\end{cases}
+\end{equation}
+If there is any residual, it will go to BIL. The state is checked prior to every daily return, which means that threshold trades can be placed between the month ends. The wealth, high-water mark, weights and costs are kept separately for each strategy. The rule will not guarantee a maximum 10 percent drawdown as a discrete market move may exceed the 10 percent boundary before exposure is reduced.
+
+\subsection{Online Aggregation}
+
+Four experts use the same independent gates but different nearby budgets. The fixed mixture assigns each expert probability $1/4$. For the online mixture, completed monthly log return $u_{j,t}$ is standardized across experts to $z_{j,t}$. The intermediate update is
+\begin{equation}
+\widetilde\pi_{j,t+1}=
+\frac{\pi_{j,t}\exp(0.10z_{j,t})}
+{\sum_k\pi_{k,t}\exp(0.10z_{k,t})}.
+\end{equation}
+Anchoring then gives
+\begin{equation}
+\pi_{j,t+1}=0.50\widetilde\pi_{j,t+1}+0.50/J.
+\end{equation}
+The next target is the probability-weighted average of expert targets. No contemporaneous return enters the update.
+
+\subsection{Comparisons, Accounting, and Inference}
+
+The hierarchy of comparison is given in Table~\ref{tab:design}. The first layer asks whether gating changes the strategic portfolio. The second examines gating and drawdown mechanisms. The third tests online complexity. The final layer places the policy beside broader allocation benchmarks.
+
+\begin{table}[!htbp]
+\centering
+\caption{Research questions and identifying comparisons}
+\label{tab:design}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}}
+\toprule
+Question & Principal comparison & Interpretation \\
+\midrule
+Does gating reshape risk? & TGSB versus static 25/15/40/20 core & Holds the asset budget fixed and changes only eligibility. \\
+Which gate matters? & TGSB versus portfolio gate, six-month gate, and no-skip gate & Tests independent decisions and signal construction. \\
+What does drawdown control add? & D-TGSB versus TGSB & Measures incremental loss control, turnover, and return participation. \\
+Does online adaptation add value? & Online budget versus fixed budget mixture & Holds expert library and gates constant while changing only probability updating. \\
+How broad is the result? & 60/40, equal weight, inverse volatility, time-series momentum (TSMOM), subperiods, events, costs, and 27 budgets & Provides external context, time variation, frictions, and budget sensitivity. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ungated static core resets to the 25/15/40/20 SPY--QQQ--IEF--GLD weights at each observed month end. The conventional 60/40 reference restores 60 percent SPY and 40 percent IEF. Both execute on the next trading day, drift between month ends, and have the same cost accounting as TGSB. The static core is the main mechanism benchmark because its asset budget remains constant; 60/40 is an external reference with different equity and gold allocations.
+
+One-way turnover is $\tau_t=\frac12\sum_i|w^*_{i,t}-w^-_{i,t}|$. A proportional cost of $\kappa\tau_t$ with baseline $\kappa=0.001$ is charged at the first return after each trade. So 10 basis points is not an estimate of the historical spread of each of the ETFs, but is a uniform all-in implementation assumption. The zero-to-50-basis-point grid covers more favourable and more adverse execution conditions and is not an alternative to security-level bid--ask and market-impact data. Measures reported include annualized return and volatility, BIL-excess Sharpe, Sortino, maximum drawdown, Calmar, daily 95 percent expected shortfall, turnover, estimated total proportional cost, and terminal wealth.
+
+Return and Sharpe differences are based on 1,500 paired 21-day moving-block samples. Maximum-drawdown differences are based on 1,500 paired stationary-bootstrap replications with an expected block length of 21. The 21-day block is a good approximation of one trading month and retains short-run dependence around the monthly decision cycle while the common market path is maintained across paired policies. Fixed and online mixtures are also compared using a paired test on compounded monthly returns. In the source code all seeds and the basic parameters are fixed.
+
+\section{Empirical Results}
+
+\subsection{Main Return--Risk Trade-off}
+
+The principal strategies after costs are reported in Table~\ref{tab:performance}. The same-budget comparison comes first. TGSB returns 8.49 percent per year, while the static core returns 9.08 percent per year. The strategy is not designed to maximize return: terminal wealth is 3.37 rather than 3.65. The 60/40 external reference returns 9.42 percent and reaches terminal wealth of 3.82, but its different asset budget prevents a clean attribution to the gate.
+
+The same-budget risk differences are larger than the return difference. The static core has volatility of 8.17 percent compared to 7.04 percent for TGSB and maximum drawdown is 20.16 percent versus 12.59 percent for TGSB. It outperforms in terms of its BIL-excess Sharpe ratio of 1.005 as compared to 0.942. They are merely observed economic differences and not yet evidence of statistical dominance. D-TGSB takes another step towards the return--drawdown frontier; maximum drawdown drops to 10.73 percent and Calmar moves up to 0.743, with annual return dipping to 7.96 percent.
+
+\begin{table}[!htbp]
+\centering
+\caption{Full-sample performance, February 2011--December 2025}
+\label{tab:performance}
+\scriptsize
+\resizebox{\textwidth}{!}{\input{results/tables/performance_main.tex}}
+\begin{minipage}{0.96\textwidth}\footnotesize
+\textit{Notes:} Return, volatility, maximum drawdown (MaxDD), 95\% conditional value-at-risk (CVaR95), turnover, and total cost are shown in percent. Sharpe uses BIL as the cash return. Results include 10 basis points per unit of one-way turnover.
+\end{minipage}
+\end{table}
+
+The general benchmarks do not specify the result, but rather bound it. These portfolios differ in terms of exposure and/or construction rules: 60/40, equal-weight, inverse-volatility, and TSMOM. Their actual performance gives some indication, but none of them quantifies the causal effect of the TGSB gate. Both core and mechanism are contrasted in a static manner and developed from the same four strategic assets.
+
+\subsection{Mechanism Contrasts}
+
+The prespecified comparisons are shown in Table~\ref{tab:contrasts}. The static core returns 9.08 percent annually and has a 20.16 percent maximum drawdown, while TGSB returns 8.49 percent and has a 12.59 percent maximum drawdown; its Sharpe ratio is 1.005 rather than 0.942. Relative to the single portfolio gate, independent gating changes annual return from 8.44 percent to 8.49 percent, maximum drawdown from 12.89 percent to 12.59 percent, and Sharpe from 0.948 to 1.005. These comparisons support the value of allowing duration, equity, and gold to enter defensive states individually.
+
+The six-month gate does not improve the result in this sample. It returns 6.36 percent annually, compared with 8.49 percent for the 12-month TGSB, and its average one-way turnover is 17.32 percent per decision period, compared with 9.96 percent. Its maximum drawdown is approximately unchanged. The 252-day no-skip specification returns 7.95 percent and has the same maximum drawdown, while its Sharpe ratio is 0.054 lower than that of the skipped-month specification. These alternatives reduce concern that the drawdown effect depends on one solitary horizon and show how signal construction affects return participation.
+
+D-TGSB changes maximum drawdown from 12.59 percent to 10.73 percent and volatility from 7.04 percent to 6.63 percent. Annual return changes from 8.49 percent to 7.96 percent, while average turnover increases from 9.96 percent to 15.53 percent. The overlay is therefore relevant only when peak-loss control has governance value, rather than as an additional Sharpe benefit.
+
+\begin{table}[!htbp]
+\centering
+\caption{Prespecified mechanism contrasts}
+\label{tab:contrasts}
+\scriptsize
+\resizebox{\textwidth}{!}{\input{results/tables/mechanism_contrasts.tex}}
+\begin{minipage}{0.96\textwidth}\footnotesize
+\textit{Notes:} ReturnDiff, VolDiff, and TurnoverDiff denote return, volatility, and turnover differences; SharpeDiff denotes the Sharpe-ratio difference. Each is the left policy minus the right policy. MaxDDImprovement denotes the difference in maximum drawdown (MaxDD); because MaxDD values are negative, a positive value means that the left policy has a shallower drawdown. Percentage quantities are shown in percent.
+\end{minipage}
+\end{table}
+
+\subsection{Gate States and 2022 Attribution}
+
+Information regarding the mechanism is readily apparent from the gate panel itself. Table~\ref{tab:gates} shows that SPY is active in 88.83 percent of valid monthly decisions, QQQ in 89.94 percent, IEF in 60.89 percent and GLD in 59.78 percent. GLD switches 26 times, while the other sleeves switch 12--14 times. The mean pairwise agreement is between 0.639 and 0.747, indicating that the four decisions are not the same, but rather related. Either all four gates are active or exactly two or three gates are active in 40.78 percent and 50.84 percent of the decisions, respectively. This is an asynchronous middle, and represents the state space that is not representable by a single portfolio switch.
+
+\begin{table}[!htbp]
+\centering
+\caption{Asset-level gate-state diagnostics}
+\label{tab:gates}
+\scriptsize
+\resizebox{.88\textwidth}{!}{\input{results/tables/gate_summary.tex}}
+\begin{minipage}{0.90\textwidth}\footnotesize
+\textit{Notes:} ActiveShare and InactiveShare are fractions of valid monthly decisions. Switches keep track of the number of times the decision changes from one to the next. MeanPeerAgreement is the mean of the fractions of matching states for one asset with the other three assets.
+\end{minipage}
+\end{table}
+
+The counterfactuals described in Table~\ref{tab:gate2022}, for the year 2022, use the gate for one sleeve only, with the remaining three sleeves active all the time. The maximum drawdown of the static core is 19.63 percent, and it is 15.62 percent down. IEF gated has the lowest loss (9.21 percent) and the lowest maximum drawdown (13.38 percent) among the single-sleeve policies. Gating SPY or QQQ is helpful, and gating GLD alone results in a decline of 16.49 percent. The full TGSB is 6.85 percent down with a maximum drawdown of 9.92 percent. The single-sleeve returns are not additive because of the drift in weights and the compounding effect of returns. But they show that the IEF gate was the main driver of the 2022 improvement, rather than a general drop in equity exposure.
+
+\begin{table}[!htbp]
+\centering
+\caption{Single-asset gate counterfactuals during calendar 2022}
+\label{tab:gate2022}
+\scriptsize
+\resizebox{.94\textwidth}{!}{\input{results/tables/gate_attribution_2022.tex}}
+\begin{minipage}{0.94\textwidth}\footnotesize
+\textit{Notes:} The 12-month gate is put in place in the named sleeve of each ``Only'' policy and the other three strategic sleeves remain active. ReturnGain and MaxDDGain are relative to the static core which also gets rebalanced on a monthly basis; positive MaxDDGain implies a shallower drawdown. The single-sleeve effects are not additive due to compounding of returns and changing weights.
+\end{minipage}
+\end{table}
+
+\subsection{Wealth and Drawdown Paths}
+
+As seen in Figure~\ref{fig:wealth}, 60/40 compounds at a quicker pace through much of the equity-led growth. The spread tightens in 2022 due to declines in stocks and intermediate Treasuries. TGSB does not need to predict inflation; it follows the downward price trend of IEF and shifts its inactive budget into BIL. The effect is on the size of significant drawdowns, not on the elimination of regular drawdowns, as shown in Figure~\ref{fig:drawdown}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.93\textwidth,height=7cm,date coordinates in=x,xmin=2011-02-28,xmax=2025-12-31,ymin=.8,ymax=4.1,xticklabel={\year},xlabel={Year},ylabel={Cumulative wealth},grid=both,legend columns=3,legend style={font=\tiny,at={(.5,-.22)},anchor=north}]
+\addplot+[thick] table[x=Date,y=TGSB,col sep=comma]{results/figures/monthly_wealth.csv};\addlegendentry{TGSB}
+\addplot+[thick] table[x=Date,y=D-TGSB,col sep=comma]{results/figures/monthly_wealth.csv};\addlegendentry{D-TGSB}
+\addplot+[thick] table[x=Date,y=SixtyForty,col sep=comma]{results/figures/monthly_wealth.csv};\addlegendentry{60/40}
+\addplot+[thick] table[x=Date,y=StaticCore,col sep=comma]{results/figures/monthly_wealth.csv};\addlegendentry{Static core}
+\addplot+[thick] table[x=Date,y=OnlineBudget,col sep=comma]{results/figures/monthly_wealth.csv};\addlegendentry{Online budget}
+\addplot+[black,densely dashed,forget plot] coordinates {(2020-02-19,.8) (2020-02-19,4.1)};
+\addplot+[black,densely dashed,forget plot] coordinates {(2022-01-03,.8) (2022-01-03,4.1)};
+\node[font=\tiny,anchor=north west,rotate=90] at (axis cs:2020-02-19,4.05) {COVID-19};
+\node[font=\tiny,anchor=north west,rotate=90] at (axis cs:2022-01-03,4.05) {2022 inflation};
+\end{axis}
+\end{tikzpicture}
+\caption{The figure shows after-cost cumulative wealth from the February 2011 evaluation start. Dashed vertical lines indicate the COVID-19 shock and the 2022 inflation shock. Table~\ref{tab:performance} lists all of the benchmarks; five are displayed here for readability.}
+\label{fig:wealth}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.92\textwidth,height=7cm,date coordinates in=x,xmin=2011-02-28,xmax=2025-12-31,ymin=-.26,ymax=.01,xticklabel={\year},xlabel={Year},ylabel={Drawdown},grid=both,legend columns=3,legend style={font=\tiny,at={(.5,-.22)},anchor=north}]
+\addplot+[thick] table[x=Date,y=TGSB,col sep=comma]{results/figures/monthly_drawdowns.csv};\addlegendentry{TGSB}
+\addplot+[thick] table[x=Date,y=D-TGSB,col sep=comma]{results/figures/monthly_drawdowns.csv};\addlegendentry{D-TGSB}
+\addplot+[thick] table[x=Date,y=SixtyForty,col sep=comma]{results/figures/monthly_drawdowns.csv};\addlegendentry{60/40}
+\addplot+[thick] table[x=Date,y=StaticCore,col sep=comma]{results/figures/monthly_drawdowns.csv};\addlegendentry{Static core}
+\addplot+[thick] table[x=Date,y=OnlineBudget,col sep=comma]{results/figures/monthly_drawdowns.csv};\addlegendentry{Online budget}
+\addplot+[black,densely dashed,forget plot] coordinates {(2020-02-19,-.26) (2020-02-19,.01)};
+\addplot+[black,densely dashed,forget plot] coordinates {(2022-01-03,-.26) (2022-01-03,.01)};
+\node[font=\tiny,anchor=north west,rotate=90] at (axis cs:2020-02-19,.005) {COVID-19};
+\node[font=\tiny,anchor=north west,rotate=90] at (axis cs:2022-01-03,.005) {2022 inflation};
+\end{axis}
+\end{tikzpicture}
+\caption{Drawdown paths after costs, starting in February 2011. Dashed vertical lines mark the COVID-19 crash and the 2022 inflation shock.}
+\label{fig:drawdown}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Paired Inference}
+
+The economic size and statistical precision are separated in Table~\ref{tab:bootstrap}. The return of TGSB is 8.49 percent, while the same-budget static core returns 9.08 percent. The estimated annual-return difference is $-0.59\%$, with a 95\% interval of $[-2.86\%, 1.71\%]$. The Sharpe difference is 0.062, with an interval of $[-0.202, 0.356]$. The difference in each case is not measurably different from zero.
+
+Under the same budget, the maximum-drawdown difference is also uncertain. The maximum drawdown of TGSB is 12.59 percent, whereas for the static core it is 20.16 percent, and the stationary-bootstrap interval for their difference is $[-1.72\%, 10.56\%]$. In comparison with the 60/40 reference, which has a maximum drawdown of 21.29 percent, the corresponding interval is $[1.30\%, 14.73\%]$. The latter comparison is statistically more pronounced, but it cannot isolate the gate because the allocations vary. A large realized same-budget risk difference with low sampling precision is thus defensible, whereas unconditional dominance is not.
+
+\begin{table}[!htbp]
+\centering
+\caption{Paired bootstrap differences}
+\label{tab:bootstrap}
+\scriptsize
+\resizebox{.94\textwidth}{!}{\input{results/tables/bootstrap_display.tex}}
+\begin{minipage}{0.96\textwidth}\footnotesize
+\textit{Notes:} Return and Sharpe use 1,500 paired 21-day moving-block samples. Maximum drawdown uses 1,500 paired stationary-bootstrap samples with an expected block length of 21. Entries are observed differences and percentile 95 percent intervals.
+\end{minipage}
+\end{table}
+
+\subsection{Fixed and Online Expert Mixtures}
+
+The fixed mixture has an annual return of 9.02 percent, a Sharpe ratio of 0.994 and a maximum drawdown of 13.83 percent. The online mixture has a 9.01 percent return, a Sharpe ratio of 0.992 and a maximum drawdown of 13.84 percent. The compounded monthly returns of the four experts have a mean pairwise correlation of 0.987 and a minimum correlation of 0.964. So the online probabilities are not too different from 0.25: the highest probability has an average of 0.268 and a maximum of 0.289. The factor that distinguishes them is budget tilts and not independent forecasting information.
+
+The average deviation of online returns from fixed returns for the 179 monthly observations is less than $0.001\%$. The paired statistic is $t=-0.357$ with $p=0.722$. In this small, within-signal expert family, there is no sign of adaptive reweighting. This is not to say that online learning is not valuable if experts differ substantially in signals, horizons, assets, or economic information.
+
+\section{Robustness and Limitations}
+
+\subsection{Subperiods and Stress Windows}
+
+TGSB Sharpe ratios are 1.30 in 2011--2017, 0.98 in 2018--2021, and 0.72 in 2022--2025. Performance deteriorates with time, however, with the last period remaining reasonable compared with 60/40, which has a Sharpe of 0.24 and a maximum drawdown of 20.94 percent. These partitions are descriptive, not untouched holdouts.
+
+Stress windows aid the comprehension of the need for gating. In the downgrade window for 2011, TGSB's loss is 2.05 percent, while the loss for 60/40 is 7.46 percent. TGSB, D-TGSB, and the static core are identical because all four asset gates are active and D-TGSB has not hit its first scaling threshold. During COVID, TGSB is down 6.70 percent compared with 11.70 percent for 60/40. In the 2022 inflation shock, its loss is 7.56 percent, as compared with 20.96 percent for 60/40 and 19.95 percent for the static core. D-TGSB has a shallower COVID drawdown and a lower window return than TGSB, showing delayed re-entry. Both TGSB variants lag 60/40 and the static core during the bank-stress window in 2023. The rule is defensive in certain paths, not all events.
+
+\begin{table}[!htbp]
+\centering
+\caption{Stress-window diagnostics}
+\scriptsize
+\resizebox{\textwidth}{!}{\input{results/tables/events.tex}}
+\end{table}
+
+\subsection{Transaction Costs}
+
+The Sharpe ratio of TGSB is 1.022 while D-TGSB is 1.028 at zero cost. They drop to 1.005 and 0.988 at the 10-basis-point baseline. At 50 basis points they remain 0.936 and 0.873. Since turnover is added through threshold crossings, D-TGSB is more sensitive. Its maximum drawdown nevertheless remains near 10.94 percent at the highest cost setting.
+
+\begin{table}[!htbp]
+\centering
+\caption{Transaction-cost sensitivity}
+\scriptsize
+\resizebox{\textwidth}{!}{\input{results/tables/costs.tex}}
+\end{table}
+
+\subsection{Drawdown-Schedule Sensitivity}
+
+Table~\ref{tab:ddsensitivity} shows the results of varying the two loss thresholds and two defensive multipliers around the stated D-TGSB schedule. Across the five specifications, maximum drawdown ranges from 10.05 percent to 11.97 percent, below the 12.59 percent drawdown of TGSB and 20.16 percent drawdown of the static core. The effect is therefore not unique to the 5/10 threshold pair. The economic cost is sensitive, however. The earlier 4/8 percent thresholds produce a 7.11 percent annual return and 24.5 percent average turnover, while the 6/12 thresholds produce an 8.18 percent annual return, 11.9 percent turnover, and an 11.97 percent maximum drawdown. Earlier triggers reduce risky exposure sooner and more often, sacrificing upside participation. The more defensive 0.60/0.30 multipliers produce the shallowest drawdown, 10.05 percent, without making the baseline schedule an estimated optimum. These findings indicate a governance frontier rather than one preferred calibration.
+
+\begin{table}[!htbp]
+\centering
+\caption{D-TGSB threshold and multiplier sensitivity}
+\label{tab:ddsensitivity}
+\scriptsize
+\resizebox{.96\textwidth}{!}{\input{results/tables/drawdown_sensitivity.tex}}
+\begin{minipage}{0.94\textwidth}\footnotesize
+\textit{Notes:} Each specification changes either the two drawdown thresholds or the two defensive multipliers while preserving the same TGSB gate, daily state check, 10-basis-point cost, and common accounting engine.
+\end{minipage}
+\end{table}
+
+\subsection{Neighboring Strategic Budgets}
+
+The 27-budget grid puts to the test total equity, the QQQ equity share, the IEF budget and the leftover gold. Median annual return is 9.31 percent, median Sharpe is 0.940 and median maximum drawdown is 16.49 percent. The 90th percentile of the Sharpe is 0.988. The highest grid that Sharpe has is 1.006, just .001 above TGSB. Although the chosen vector is close to an advantageous region, the grid also indicates that the selection of the budget is significant in terms of actual drawdown.
+
+\begin{table}[!htbp]
+\centering
+\caption{Neighboring strategic-budget multiverse}
+\scriptsize
+\resizebox{.82\textwidth}{!}{\input{results/tables/multiverse_summary.tex}}
+\end{table}
+
+\FloatBarrier
+
+\subsection{Limitations}
+
+Instead of a series of independent market regimes, the study employs a modern ETF history. The asset universe and strategic budgets demonstrate economic judgment and the adjacent grid is not able to map out a pristine holdout. Public adjusted prices are convenient, but come without institution-specific execution, tax lots, management fees, and market impact. A uniform cost is conservative for some BIL rotations and optimistic for less liquid trading conditions, while a variable cost proxy using volatility would not replace the missing bid--ask data.
+
+The destination of inactive budgets and the cash return used in the Sharpe calculation is BIL. Its positive yield can support defensive-period performance, especially in a high policy-rate regime. The comparison is therefore not with costless, zero-return cash, but with an implementable switch to U.S. Treasury bills. Even with resampling, maximum drawdown remains a path-dependent statistic.
+
+Behavioural risks are associated with the policies. Slow gates can exit on a downswing and re-enter on a bounce. Faster gates can whipsaw. A drawdown overlay can reduce exposure near a trough. Gold and Treasuries need not diversify future equity losses. These single-sleeve counterfactuals do not provide a full model of the external factors---equity, duration, credit, commodity, and cash risk---but rather illustrate how certain budget choices might affect the outcome for 2022. The results refer to the realized sample and disclosed parameter neighborhood, without giving any structural guarantee of outperformance.
+
+\subsection{Future Research and Financial Implications}
+
+Future research could test the framework over longer histories and broader asset sets, use security-level bid--ask and market-impact estimates, and add an external factor model for equity, duration, credit, commodity, and cash exposures. It would also be more informative to have experts that vary by signal, horizon, or asset universe, not just by nearby budgets. A separate governance study could map drawdown thresholds to the loss budgets and approval processes of different institutions.
+
+The current system could already be useful for investment committees and other drawdown-sensitive mandates. Strategic limits, eligibility rules, and drawdown multipliers can be approved before losses and audited after each change in allocation. A further benefit of the asset-level gate is that it allows one exposure to be suspended without having to make an all-or-nothing call on the remaining assets. The importance of the framework is thus not necessarily an increase in return, but operational transparency and control of the realized risk path.
+
+\section{Discussion}
+
+The evidence has various degrees of support for the three research questions. Independent gating results in a large realized improvement for the same four-asset strategic core, while the paired intervals do not establish statistical dominance. The other key mechanism differences are that a single portfolio gate and a faster six-month signal do not reproduce the same return--risk balance, and the 2022 counterfactual suggests that the largest single-sleeve channel is IEF. The finding is more specific than a general statement that trend following works. In this sample, a useful capability is the ability to suspend one strategic exposure without reallocating its budget to the other remaining risky assets.
+
+The drawdown overlay is to achieve another objective. The deepest observed loss is reduced using D-TGSB, but the lower return and higher turnover indicate that this protection is not free. Nearby schedules maintain shallower drawdowns while moving along an apparent return--turnover frontier. Its relevance is therefore based on the mandate rather than an implied utility optimum. The ungated core could be more suitable for an investor concerned with final wealth, while the participation cost may be more agreeable to an investor with an explicit loss budget.
+
+The result obtained online provides a bound on model complexity. The monthly returns of the four experts are very similar because they have the same assets and gate states. Their budget tilts provide insufficient cross-sectional information for recent performance to rank them reliably. This applies to this neighbouring expert family and not to online learning with heterogeneous information.
+
+The results are combined and give an auditable separation of decisions as to permissible exposure through the strategic budget, current eligibility through a gate, and aggregate exposure through the drawdown schedule after a material loss. The static core identifies the gate effect, while 60/40 and the broader allocation rules remain external references. Historical drawdown differences are economically material, but same-budget sampling uncertainty limits the claim. This distinction is important for any drawdown-sensitive multi-asset mandate.
+
+\FloatBarrier
+
+\section{Conclusion}
+
+This paper distinguishes between strategic allocation and tactical eligibility. TGSB determines the proportion of capital used for each economic exposure, and then uses a lagged trend to determine whether the capital should remain invested. Rather than investing in other risky assets, the money that has not been used goes into Treasury bills. D-TGSB makes a second decision on exposure after the portfolio experiences a material drawdown.
+
+The identifying comparison is a static core with an ungated 25/15/40/20 portfolio. TGSB has lower volatility and a shallower realized maximum drawdown, but also a lower return, under the same strategic budget. The paired stationary-bootstrap interval for the TGSB--static-core drawdown difference includes zero. The historical size should thus not be considered to be a general statistical law. However, gate-state diagnostics reveal that decisions are made asynchronously and the biggest single contributor to the improvement in 2022 is the IEF gate. The 60/40 portfolio has a different allocation and remains an external reference, not evidence of the gate itself.
+
+D-TGSB can be used to decrease the peak loss with the compromise of return and turnover. The broad drawdown effect remains under nearby threshold and multiplier schedules, which change the implementation costs. Online aggregation is not the origin of the result for the tested neighbouring expert family. The experts' returns are too correlated on the monthly time frame to be able to use the recent relative performance as a good ranking signal, and the fixed averaging is close to the anchored learner.
+
+The central concept or idea is clearly limited. Transparent gating can affect the historical risk trajectory of a fixed multi-asset mandate---a point to consider, especially when one of the strategic sleeves is in a long-term downtrend, but not all of the time or for every objective. This is determined by whether or not a less deep and more explainable drawdown is worthwhile and will justify the opportunity cost of defensive exposure.
+
+\section*{Source Code and Repository}
+\addcontentsline{toc}{section}{Source Code and Repository}
+
+\noindent The source code, configuration, data, and reproduction instructions,
+contributor information, and \textbf{\underline{a one-page Solution Design Document}}
+are available in the group's public GitHub repository.
+\par\noindent\url{https://github.com/lleonajw/Gp-16016-Capstone-Project-202606}
+
+\renewcommand{\refname}{Works Cited}
+\makeatletter
+\renewcommand{\@biblabel}[1]{}
+\makeatother
+\setlength{\bibhang}{0.5in}
+\input{works_cited.tex}
+
+\end{document}
