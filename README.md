@@ -4,7 +4,7 @@ This repository reproduces the paper **Trend Gating, Drawdown Budgets, and the L
 
 Public repository: <https://github.com/lleonajw/Gp-16016-Capstone-Project-202606>
 
-The one-page Solution Design Document is included as `Solution Design Document.pdf`; its LaTeX source is `solution_design.tex`. Both files are located in the repository root beside this README.
+The one-page Solution Design Document is included as `Solution Design Document.pdf`; its LaTeX source is `solution_design.tex`.
 
 ## Repository structure
 
